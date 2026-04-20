@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>外语生词本 | 单词记忆助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f4fa 0%, #e6edf4 100%);
+            font-family: system-ui, 'Segoe UI', 'Noto Sans', 'PingFang SC', 'Microsoft YaHei', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            color: #1a2c3e;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(52, 84, 110, 0.2);
+            padding-bottom: 0.75rem;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #2c5a7a, #1f3e54);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1::before {
+            content: "📖";
+            font-size: 1.8rem;
+            background: none;
+            color: #2c5a7a;
+        }
+        .stats {
+            background: white;
+            padding: 0.4rem 1rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            color: #2c5a7a;
+        }
+
+        /* 添加表单卡片 */
+        .add-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            padding: 1.5rem 1.8rem;
+            margin-bottom: 2.5rem;
+            transition: all 0.2s;
+        }
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+        .input-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #4a6a82;
+            margin-bottom: 0.3rem;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 24px;
+            font-size: 0.95rem;
+            background: #fefefe;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #3b82b6;
+            box-shadow: 0 0 0 3px rgba(59,130,182,0.2);
+        }
+        .btn-add {
+            background: #2c5a7a;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-top: 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-add:hover {
+            background: #1e405b;
+            transform: translateY(-2px);
+        }
+        .btn-add:active {
+            transform: translateY(1px);
+        }
+
+        /* 工具栏 + 搜索 */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .search-box {
+            background: white;
+            border-radius: 48px;
+            padding: 0.3rem 0.3rem 0.3rem 1rem;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid #dee4ec;
+            flex: 2;
+            min-width: 200px;
+        }
+        .search-box span {
+            color: #7e95ab;
+            font-size: 1.2rem;
+        }
+        .search-box input {
+            border: none;
+            padding: 0.6rem 0.5rem;
+            width: 100%;
+            font-size: 0.9rem;
+            background: transparent;
+            outline: none;
+        }
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            background: white;
+            padding: 0.2rem 1rem;
+            border-radius: 48px;
+            border: 1px solid #dee4ec;
+        }
+        .filter-group label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #2c5a7a;
+        }
+        .filter-group select {
+            border: none;
+            background: transparent;
+            font-weight: 500;
+            padding: 0.5rem 0.2rem;
+            outline: none;
+            font-size: 0.85rem;
+        }
+        .clear-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            color: #475569;
+        }
+        .clear-btn:hover {
+            background: #e2e8f0;
+        }
+
+        /* 生词卡片网格 */
+        .vocab-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .word-card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            transition: all 0.25s ease;
+            overflow: hidden;
+            border: 1px solid #eef2f8;
+            display: flex;
+            flex-direction: column;
+        }
+        .word-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.15);
+        }
+        .card-header {
+            background: #f8fafd;
+            padding: 1rem 1.2rem 0.6rem 1.2rem;
+            border-bottom: 1px solid #eef2f8;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .word-original {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #1e3a4d;
+            letter-spacing: -0.2px;
+            word-break: break-word;
+        }
+        .lang-badge {
+            font-size: 0.7rem;
+            background: #e2edf7;
+            padding: 0.2rem 0.7rem;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #2c5a7a;
+        }
+        .card-body {
+            padding: 1rem 1.2rem;
+            flex: 1;
+        }
+        .translation {
+            font-size: 1.1rem;
+            color: #2c3e4e;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+            border-left: 3px solid #8ab3cf;
+            padding-left: 0.7rem;
+        }
+        .example-area {
+            background: #f9fbfe;
+            border-radius: 18px;
+            padding: 0.6rem 0.9rem;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #4f6f8f;
+            border: 1px solid #ecf3f9;
+        }
+        .example-label {
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #7f9cbb;
+            margin-right: 6px;
+        }
+        .example-text {
+            word-break: break-word;
+            line-height: 1.4;
+        }
+        .card-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 0.8rem 1.2rem 1.2rem;
+            background: white;
+            border-top: 1px solid #eff3f8;
+        }
+        .btn-edit, .btn-delete {
+            border: none;
+            background: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-edit {
+            color: #3b7a9e;
+            background: #eef4fa;
+        }
+        .btn-edit:hover {
+            background: #e0eaf3;
+        }
+        .btn-delete {
+            color: #b1625c;
+            background: #fef2f0;
+        }
+        .btn-delete:hover {
+            background: #fce4e1;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 48px;
+            color: #8ba0b2;
+            font-size: 1.1rem;
+        }
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #7c95ae;
+        }
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .add-card {
+                padding: 1.2rem;
+            }
+            .word-original {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>外语生词本</h1>
+        <div class="stats" id="statsCounter">📚 0 个单词</div>
+    </div>
+
+    <!-- 添加生词区域 -->
+    <div class="add-card">
+        <div class="form-row">
+            <div class="input-group">
+                <label>📌 原词 / 短语</label>
+                <input type="text" id="wordInput" placeholder="例： Bonjour, かわいい, resilient" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>🌍 释义 / 翻译</label>
+                <input type="text" id="meaningInput" placeholder="中文 / 英文释义">
+            </div>
+            <div class="input-group">
+                <label>🏷️ 语言标签</label>
+                <select id="langSelect">
+                    <option value="英语">🇬🇧 英语</option>
+                    <option value="日语">🇯🇵 日语</option>
+                    <option value="法语">🇫🇷 法语</option>
+                    <option value="德语">🇩🇪 德语</option>
+                    <option value="西班牙语">🇪🇸 西班牙语</option>
+                    <option value="中文">🇨🇳 中文</option>
+                    <option value="其他">🌐 其他</option>
+                </select>
+            </div>
+            <div class="input-group" style="flex: 1.5;">
+                <label>📝 例句 (选填)</label>
+                <input type="text" id="exampleInput" placeholder="例句帮助记忆，例如：C'est la vie">
+            </div>
+            <div>
+                <button class="btn-add" id="addBtn">+ 添加生词</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="toolbar">
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="searchInput" placeholder="搜索单词或释义...">
+        </div>
+        <div class="filter-group">
+            <label>📂 语言筛选:</label>
+            <select id="langFilter">
+                <option value="all">全部语言</option>
+                <option value="英语">英语</option>
+                <option value="日语">日语</option>
+                <option value="法语">法语</option>
+                <option value="德语">德语</option>
+                <option value="西班牙语">西班牙语</option>
+                <option value="中文">中文</option>
+                <option value="其他">其他</option>
+            </select>
+        </div>
+        <button class="clear-btn" id="clearFilterBtn">✖️ 清除筛选</button>
+    </div>
+
+    <!-- 单词卡片列表 -->
+    <div id="vocabList" class="vocab-grid">
+        <!-- 动态渲染 -->
+        <div class="empty-state">✨ 暂无生词，添加第一个单词开始学习吧~</div>
+    </div>
+    <footer>📖 生词本 · 支持增删改查 & 语言筛选 · 数据保存在浏览器中</footer>
+</div>
+
+<script>
+    // ---------- 存储 KEY ----------
+    const STORAGE_KEY = 'foreign_word_book';
+
+    // ---------- 全局数据 ----------
+    let words = [];         // 每个词条对象: { id, word, meaning, lang, example }
+    let nextId = 1;
+
+    // DOM 元素
+    const wordInput = document.getElementById('wordInput');
+    const meaningInput = document.getElementById('meaningInput');
+    const langSelect = document.getElementById('langSelect');
+    const exampleInput = document.getElementById('exampleInput');
+    const addBtn = document.getElementById('addBtn');
+    const vocabContainer = document.getElementById('vocabList');
+    const searchInput = document.getElementById('searchInput');
+    const langFilter = document.getElementById('langFilter');
+    const clearFilterBtn = document.getElementById('clearFilterBtn');
+    const statsSpan = document.getElementById('statsCounter');
+
+    // 当前筛选 & 搜索状态
+    let currentLangFilter = 'all';
+    let currentSearchQuery = '';
+
+    // ---------- 辅助函数 ----------
+    function saveToLocalStorage() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+    }
+
+    function loadFromLocalStorage() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed)) {
+                    words = parsed;
+                    // 更新 nextId (确保id唯一)
+                    if (words.length > 0) {
+                        const maxId = Math.max(...words.map(w => w.id), 0);
+                        nextId = maxId + 1;
+                    } else {
+                        nextId = 1;
+                    }
+                }
+            } catch(e) { console.warn(e); }
+        }
+        // 如果没有数据则初始化演示数据（方便展示）
+        if (words.length === 0) {
+            addDemoData();
+        }
+    }
+
+    function addDemoData() {
+        const demos = [
+            { word: "Bonjour", meaning: "你好 / 早安", lang: "法语", example: "Bonjour, tout le monde!" },
+            { word: "かわいい", meaning: "可爱", lang: "日语", example: "この子犬はとてもかわいいです。" },
+            { word: "Resilient", meaning: "有韧性的；迅速恢复的", lang: "英语", example: "She is resilient in the face of adversity." },
+            { word: "Fernweh", meaning: "对远方的向往/思乡病相反", lang: "德语", example: "Ich habe Fernweh nach Japan." },
+            { word: "图书馆", meaning: "Library", lang: "中文", example: "我经常去图书馆看书。" }
+        ];
+        demos.forEach(demo => {
+            words.push({
+                id: nextId++,
+                word: demo.word,
+                meaning: demo.meaning,
+                lang: demo.lang,
+                example: demo.example || ''
+            });
+        });
+        saveToLocalStorage();
+    }
+
+    // 渲染卡片 (结合筛选 & 搜索)
+    function renderWords() {
+        // 1. 过滤语言
+        let filtered = words;
+        if (currentLangFilter !== 'all') {
+            filtered = filtered.filter(w => w.lang === currentLangFilter);
+        }
+        // 2. 搜索过滤 (原词或释义包含关键词，不区分大小写)
+        if (currentSearchQuery.trim() !== '') {
+            const query = currentSearchQuery.trim().toLowerCase();
+            filtered = filtered.filter(w => 
+                w.word.toLowerCase().includes(query) || 
+                w.meaning.toLowerCase().includes(query)
+            );
+        }
+
+        // 更新统计显示
+        statsSpan.innerText = `📚 ${filtered.length} 个单词 (共 ${words.length})`;
+
+        if (filtered.length === 0) {
+            vocabContainer.innerHTML = `<div class="empty-state">📭 没有找到单词，试试添加或调整筛选~</div>`;
+            return;
+        }
+
+        // 生成卡片 HTML
+        vocabContainer.innerHTML = filtered.map(wordObj => `
+            <div class="word-card" data-id="${wordObj.id}">
+                <div class="card-header">
+                    <span class="word-original">${escapeHtml(wordObj.word)}</span>
+                    <span class="lang-badge">${escapeHtml(wordObj.lang)}</span>
+                </div>
+                <div class="card-body">
+                    <div class="translation">📖 ${escapeHtml(wordObj.meaning)}</div>
+                    ${wordObj.example ? `
+                        <div class="example-area">
+                            <span class="example-label">📌 例句</span>
+                            <span class="example-text">${escapeHtml(wordObj.example)}</span>
+                        </div>
+                    ` : `
+                        <div class="example-area" style="opacity:0.6;">
+                            <span class="example-label">✏️ 暂无例句</span>
+                        </div>
+                    `}
+                </div>
+                <div class="card-footer">
+                    <button class="btn-edit" data-id="${wordObj.id}">✏️ 编辑</button>
+                    <button class="btn-delete" data-id="${wordObj.id}">🗑️ 删除</button>
+                </div>
+            </div>
+        `).join('');
+
+        // 绑定卡片内的动态按钮事件（编辑、删除）
+        document.querySelectorAll('.btn-edit').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.getAttribute('data-id'));
+                openEditDialog(id);
+            });
+        });
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.getAttribute('data-id'));
+                deleteWordById(id);
+            });
+        });
+    }
+
+    // 简单防XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // 添加单词
+    function addWord() {
+        let newWord = wordInput.value.trim();
+        let newMeaning = meaningInput.value.trim();
+        let newLang = langSelect.value;
+        let newExample = exampleInput.value.trim();
+
+        if (!newWord) {
+            alert("请填写原词/短语");
+            return;
+        }
+        if (!newMeaning) {
+            alert("请填写释义");
+            return;
+        }
+
+        // 去重简单提醒（可选，不强制）
+        const duplicate = words.some(w => w.word.toLowerCase() === newWord.toLowerCase() && w.lang === newLang);
+        if (duplicate) {
+            if(!confirm("该单词在相同语言下已存在，是否仍要添加？")) return;
+        }
+
+        const newEntry = {
+            id: nextId++,
+            word: newWord,
+            meaning: newMeaning,
+            lang: newLang,
+            example: newExample || ''
+        };
+        words.push(newEntry);
+        saveToLocalStorage();
+        // 清空输入区，保留语言选项但清空单词/释义/例句
+        wordInput.value = '';
+        meaningInput.value = '';
+        exampleInput.value = '';
+        wordInput.focus();
+        renderWords();  // 重新渲染保持筛选条件
+    }
+
+    // 删除单词
+    function deleteWordById(id) {
+        if (confirm("确定要删除这个生词吗？")) {
+            words = words.filter(w => w.id !== id);
+            saveToLocalStorage();
+            renderWords();
+        }
+    }
+
+    // 编辑单词 (弹出简易模态框)
+    function openEditDialog(id) {
+        const targetWord = words.find(w => w.id === id);
+        if (!targetWord) return;
+
+        // 使用 prompt 风格简单但信息完整，为了方便也可用自定义dialog，这里用现代窗口提升体验：使用更友好的内联modal？为了美观做个小弹窗
+        // 更优雅：创建一个浮动div，但为了简洁可定制，采用window.prompt组合 但多个字段不好。改成自定义半屏dialog
+        showModalForEdit(targetWord);
+    }
+
+    // 自定义编辑模态框（轻量级）
+    function showModalForEdit(wordObj) {
+        // 创建遮罩
+        const modalOverlay = document.createElement('div');
+        modalOverlay.style.position = 'fixed';
+        modalOverlay.style.top = '0';
+        modalOverlay.style.left = '0';
+        modalOverlay.style.width = '100%';
+        modalOverlay.style.height = '100%';
+        modalOverlay.style.backgroundColor = 'rgba(0,0,0,0.5)';
+        modalOverlay.style.backdropFilter = 'blur(3px)';
+        modalOverlay.style.display = 'flex';
+        modalOverlay.style.alignItems = 'center';
+        modalOverlay.style.justifyContent = 'center';
+        modalOverlay.style.zIndex = '1000';
+        
+        const modalCard = document.createElement('div');
+        modalCard.style.background = 'white';
+        modalCard.style.borderRadius = '32px';
+        modalCard.style.padding = '1.8rem';
+        modalCard.style.width = '90%';
+        modalCard.style.maxWidth = '480px';
+        modalCard.style.boxShadow = '0 25px 40px rgba(0,0,0,0.2)';
+        modalCard.style.fontFamily = 'inherit';
+        
+        modalCard.innerHTML = `
+            <h3 style="margin-bottom: 1.2rem; font-size: 1.5rem;">✏️ 编辑单词</h3>
+            <div style="margin-bottom: 1rem;">
+                <label style="display:block; font-weight:600; margin-bottom:5px;">原词</label>
+                <input id="editWord" value="${escapeHtml(wordObj.word)}" style="width:100%; padding:0.7rem; border-radius:20px; border:1px solid #ccc;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="display:block; font-weight:600; margin-bottom:5px;">释义</label>
+                <input id="editMeaning" value="${escapeHtml(wordObj.meaning)}" style="width:100%; padding:0.7rem; border-radius:20px; border:1px solid #ccc;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label style="display:block; font-weight:600; margin-bottom:5px;">语言</label>
+                <select id="editLang" style="width:100%; padding:0.7rem; border-radius:20px; border:1px solid #ccc;">
+                    <option value="英语" ${wordObj.lang === '英语' ? 'selected' : ''}>🇬🇧 英语</option>
+                    <option value="日语" ${wordObj.lang === '日语' ? 'selected' : ''}>🇯🇵 日语</option>
+                    <option value="法语" ${wordObj.lang === '法语' ? 'selected' : ''}>🇫🇷 法语</option>
+                    <option value="德语" ${wordObj.lang === '德语' ? 'selected' : ''}>🇩🇪 德语</option>
+                    <option value="西班牙语" ${wordObj.lang === '西班牙语' ? 'selected' : ''}>🇪🇸 西班牙语</option>
+                    <option value="中文" ${wordObj.lang === '中文' ? 'selected' : ''}>🇨🇳 中文</option>
+                    <option value="其他" ${wordObj.lang === '其他' ? 'selected' : ''}>🌐 其他</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display:block; font-weight:600; margin-bottom:5px;">例句 (可选)</label>
+                <input id="editExample" value="${escapeHtml(wordObj.example || '')}" style="width:100%; padding:0.7rem; border-radius:20px; border:1px solid #ccc;">
+            </div>
+            <div style="display:flex; gap:12px; justify-content:flex-end;">
+                <button id="modalCancelBtn" style="background:#eef2f6; border:none; padding:0.5rem 1.2rem; border-radius:40px; cursor:pointer;">取消</button>
+                <button id="modalSaveBtn" style="background:#2c5a7a; color:white; border:none; padding:0.5rem 1.5rem; border-radius:40px; cursor:pointer;">保存修改</button>
+            </div>
+        `;
+        
+        modalOverlay.appendChild(modalCard);
+        document.body.appendChild(modalOverlay);
+        
+        const closeModal = () => {
+            if (document.body.contains(modalOverlay)) modalOverlay.remove();
+        };
+        
+        const saveHandler = () => {
+            const newWordVal = document.getElementById('editWord').value.trim();
+            const newMeaningVal = document.getElementById('editMeaning').value.trim();
+            const newLangVal = document.getElementById('editLang').value;
+            const newExampleVal = document.getElementById('editExample').value.trim();
+            if (!newWordVal) { alert("原词不能为空"); return; }
+            if (!newMeaningVal) { alert("释义不能为空"); return; }
+            // 更新对象
+            wordObj.word = newWordVal;
+            wordObj.meaning = newMeaningVal;
+            wordObj.lang = newLangVal;
+            wordObj.example = newExampleVal;
+            saveToLocalStorage();
+            renderWords();
+            closeModal();
+        };
+        
+        modalCard.querySelector('#modalSaveBtn').addEventListener('click', saveHandler);
+        modalCard.querySelector('#modalCancelBtn').addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => { if(e.target === modalOverlay) closeModal(); });
+    }
+    
+    // 应用筛选并刷新
+    function applyFiltersAndRender() {
+        renderWords();
+    }
+    
+    // 监听搜索框
+    function bindEvents() {
+        addBtn.addEventListener('click', addWord);
+        // 按回车添加
+        const inputs = [wordInput, meaningInput, exampleInput];
+        inputs.forEach(inp => {
+            inp.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') addWord();
+            });
+        });
+        
+        searchInput.addEventListener('input', (e) => {
+            currentSearchQuery = e.target.value;
+            applyFiltersAndRender();
+        });
+        
+        langFilter.addEventListener('change', (e) => {
+            currentLangFilter = e.target.value;
+            applyFiltersAndRender();
+        });
+        
+        clearFilterBtn.addEventListener('click', () => {
+            langFilter.value = 'all';
+            searchInput.value = '';
+            currentLangFilter = 'all';
+            currentSearchQuery = '';
+            applyFiltersAndRender();
+        });
+    }
+    
+    // 初始化
+    function init() {
+        loadFromLocalStorage();
+        bindEvents();
+        renderWords();
+    }
+    
+    init();
+</script>
+</body>
+</html>
